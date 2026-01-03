@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI英语口语陪练数字人</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-container">
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>AI English Tutor</span>
+            </div>
+            <div class="header-controls">
+                <button id="settings-btn" class="icon-btn" title="设置">
+                    <i class="fas fa-cog"></i>
+                </button>
+                <div class="connection-status" id="connection-status">
+                    <span class="status-dot" id="status-dot"></span>
+                    <span class="status-text" id="status-text">离线</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <div class="avatar-section">
+                <div class="avatar-container" id="avatar-container">
+                    <div class="avatar-placeholder" id="avatar-placeholder">
+                        <i class="fas fa-user-circle"></i>
+                        <p>点击下方按钮连接数字人</p>
+                    </div>
+                </div>
+                <div class="connection-controls">
+                    <button id="connect-btn" class="btn btn-primary">
+                        <i class="fas fa-plug"></i>
+                        连接数字人
+                    </button>
+                    <button id="disconnect-btn" class="btn btn-danger" style="display: none;">
+                        <i class="fas fa-power-off"></i>
+                        断开连接
+                    </button>
+                </div>
+                <div class="loading-indicator" id="loading-indicator" style="display: none;">
+                    <div class="spinner"></div>
+                    <p class="loading-text">正在连接数字人...</p>
+                    <div class="progress-bar">
+                        <div class="progress" id="progress"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="chat-section">
+                <div class="preview-questions">
+                    <div class="section-header">
+                        <i class="fas fa-lightbulb"></i>
+                        <span>推荐话题</span>
+                    </div>
+                    <div class="questions-container" id="questions-container">
+                        <button class="question-btn" data-question="Hello! Could you introduce yourself?">自我介绍</button>
+                        <button class="question-btn" data-question="What's your favorite food?">最喜欢的食物</button>
+                        <button class="question-btn" data-question="Tell me about your hobbies.">兴趣爱好</button>
+                        <button class="question-btn" data-question="What did you do yesterday?">日常活动</button>
+                        <button class="question-btn" data-question="Where would you like to travel?">旅行计划</button>
+                        <button class="question-btn" data-question="What's your dream job?">理想工作</button>
+                    </div>
+                </div>
+
+                <div class="chat-toolbar">
+                    <button id="history-btn" class="toolbar-btn" title="查看对话记录">
+                        <i class="fas fa-history"></i>
+                        <span>对话记录</span>
+                    </button>
+                    <button id="export-btn" class="toolbar-btn" title="导出对话">
+                        <i class="fas fa-download"></i>
+                        <span>导出</span>
+                    </button>
+                </div>
+
+                <div class="chat-history" id="chat-history">
+                    <div class="welcome-message">
+                        <div class="message-bubble ai-message">
+                            <div class="avatar-icon">
+                                <i class="fas fa-robot"></i>
+                            </div>
+                            <div class="message-content">
+                                <p>Hello! Welcome to your AI English Tutor. I'm here to help you practice your English speaking skills. Let's start by introducing ourselves!</p>
+                                <p class="translation">你好！欢迎来到AI英语口语陪练。我来帮助你练习英语口语。让我们先做个自我介绍吧！</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="input-section">
+                    <div class="input-controls">
+                        <textarea 
+                            id="message-input" 
+                            placeholder="输入你想说的内容... (按 Enter 发送)"
+                            rows="2"
+                        ></textarea>
+                        <button id="send-btn" class="btn btn-primary">
+                            <i class="fas fa-paper-plane"></i>
+                        </button>
+                    </div>
+                    <div class="input-actions">
+                        <button id="clear-btn" class="btn btn-secondary">
+                            <i class="fas fa-trash-alt"></i>
+                            清空对话
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal" id="settings-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2><i class="fas fa-cog"></i> 设置</h2>
+                <button class="close-btn" id="close-settings">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="api-key">
+                        <i class="fas fa-key"></i>
+                        GLM API KEY
+                    </label>
+                    <input 
+                        type="password" 
+                        id="api-key" 
+                        placeholder="输入你的 GLM API KEY"
+                    >
+                    <div class="api-key-actions">
+                        <button id="toggle-api-key" class="btn btn-small">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                        <button id="use-test-key" class="btn btn-small btn-success">
+                            <i class="fas fa-magic"></i>
+                            使用测试密钥
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="learning-level">
+                        <i class="fas fa-graduation-cap"></i>
+                        学习级别
+                    </label>
+                    <select id="learning-level">
+                        <option value="beginner">初级</option>
+                        <option value="intermediate">中级</option>
+                        <option value="advanced">高级</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="voice-speed">
+                        <i class="fas fa-tachometer-alt"></i>
+                        语速调节
+                    </label>
+                    <input 
+                        type="range" 
+                        id="voice-speed" 
+                        min="0.5" 
+                        max="2" 
+                        step="0.1" 
+                        value="1"
+                    >
+                    <span class="range-value">1.0x</span>
+                </div>
+
+                <div class="info-box">
+                    <i class="fas fa-info-circle"></i>
+                    <p>测试密钥仅供演示使用，正式使用请使用自己的API KEY</p>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="save-settings" class="btn btn-primary">
+                    <i class="fas fa-save"></i>
+                    保存设置
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="history-modal">
+        <div class="modal-content large-modal">
+            <div class="modal-header">
+                <h2><i class="fas fa-history"></i> 对话记录</h2>
+                <button class="close-btn" id="close-history">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="history-list" id="history-list">
+                    <div class="empty-history">
+                        <i class="fas fa-comments"></i>
+                        <p>暂无对话记录</p>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button id="close-history-btn" class="btn btn-secondary">
+                    <i class="fas fa-times"></i>
+                    关闭
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://media.xingyun3d.com/xingyun3d/general/litesdk/xmovAvatar@latest.js"></script>
+    <script>
+            // 处理浏览器音频策略，确保用户交互后初始化音频上下文
+            document.addEventListener('click', async () => {
+                try {
+                    if (window.AudioContext || window.webkitAudioContext) {
+                        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                        const audioContext = new AudioContextClass();
+                        if (audioContext.state === 'suspended') {
+                            await audioContext.resume();
+                        }
+                        audioContext.close();
+                        console.log('Audio context initialized successfully');
+                    }
+                } catch (error) {
+                    console.warn('Failed to initialize audio context:', error);
+                }
+            }, { once: true });
+        </script>
+        <script src="js/config.js"></script>
+        <script src="js/storage.js"></script>
+        <script src="js/ai.js"></script>
+        <script src="js/avatar.js"></script>
+        <script src="js/app.js"></script>
+    </body>
+</html>
